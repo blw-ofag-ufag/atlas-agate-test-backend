@@ -42,6 +42,10 @@ quarkus:
       realm-path: src/test/resources/agate-realm.json
       # The default 4S is too short for the realm import on a cold container start.
       web-client-timeout: 10S
+      # Fixed issuer for every caller, whatever host it uses; identical in atlas-agate-backend (shared container).
+      container-env:
+        KC_HOSTNAME: http://localhost:9999
+        KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
   log:
     json:
       console:
