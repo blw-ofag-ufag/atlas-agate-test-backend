@@ -94,6 +94,9 @@ quarkus:
     client-id: tvd-agate-api
     credentials:
       secret: secret
+    # atlas-agate-backend reads the caller's UserInfo, which Keycloak serves only for tokens with openid.
+    scopes:
+      - openid
     grant:
       type: client
   #  rest-client:
