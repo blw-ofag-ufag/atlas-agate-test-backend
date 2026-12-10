@@ -1,3 +1,9 @@
+## [1.1.0-rc.1](https://github.com/blw-ofag-ufag/atlas-agate-test-backend/compare/v1.0.0...v1.1.0-rc.1) (2026-12-10)
+
+### Features
+
+* **config:** Keycloak Dev Service names itself localhost:9999 (A1A-348) (#41) ([bedf0e0](https://github.com/blw-ofag-ufag/atlas-agate-test-backend/commit/bedf0e01e016abbecea45bc2d9faad38592b3ba8)), closes [A1A-348](https://blw-ofag-ufag.atlassian.net/browse/A1A-348)
+
 ## 1.0.0 (2026-11-25)
 
 ### Features
