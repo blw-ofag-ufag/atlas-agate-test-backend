@@ -36,12 +36,16 @@ quarkus:
     # application-test.yml. realm-path is relative to the module root (dev mode runs from there).
     devservices:
       enabled: true
-      image-name: 681832766879.dkr.ecr.eu-central-2.amazonaws.com/keycloak:1.1.1-rc.2
+      image-name: 681832766879.dkr.ecr.eu-central-2.amazonaws.com/keycloak:1.1.2-rc.1
       realm-name: agate
       port: 9999
       realm-path: src/test/resources/agate-realm.json
       # The default 4S is too short for the realm import on a cold container start.
       web-client-timeout: 10S
+      # Fixed issuer for every caller, whatever host it uses; identical in atlas-agate-backend (shared container).
+      container-env:
+        KC_HOSTNAME: http://localhost:9999
+        KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
   log:
     json:
       console:
@@ -90,6 +94,9 @@ quarkus:
     client-id: tvd-agate-api
     credentials:
       secret: secret
+    # atlas-agate-backend reads the caller's UserInfo, which Keycloak serves only for tokens with openid.
+    scopes:
+      - openid
     grant:
       type: client
   #  rest-client:

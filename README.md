@@ -69,12 +69,11 @@ aws ecr get-login-password --region eu-central-2 --profile atlas-dev \
 
 CI pulls the image through its own pull role (`agate-ecr-pull-role`) — nothing to do there.
 
-**Realm.** `src/test/resources/agate-realm.json` is the realm export attached to the
-[atlas-agate-keycloak-config](https://github.com/blw-ofag-ufag/atlas-agate-keycloak-config) release v2.0.0-rc.1
-(`agate-realm_2.0.0-rc.1_keycloak-1.1.1-rc.2.json`, the realm of its `examples/local`), copied byte-identical into both
-backends. No hand edits: roles, clients and test users are added in that module and arrive with its next release. It is
-temporary: the versioned realm artifact replaces it (A1A-602).
-Bump the image pin (both profile files) together with the export.
+**Realm.** `src/test/resources/agate-realm.json` is the realm export attached to an
+[atlas-agate-keycloak-config](https://github.com/blw-ofag-ufag/atlas-agate-keycloak-config) release (the realm of its
+`examples/local`), copied byte-identical into both backends. No hand edits: roles, clients and test users are added
+in that module and arrive with its next release. It is temporary: the versioned realm artifact replaces it
+(A1A-602). Bump the image pin (both profile files) together with the export.
 
 Tokens from the embedded Keycloak are accepted because `quarkus.oidc.resolve-tenants-with-issuer` maps them onto the
 tenant the Dev Service configures. Request the `openid` scope — the app has `user-info-required` enabled, and Keycloak
