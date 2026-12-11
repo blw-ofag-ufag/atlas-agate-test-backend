@@ -39,8 +39,7 @@ class PreSecurityLogFilterTest {
   @BeforeEach
   void attachLogHandler() {
     filterLogger = Logger.getLogger(PreSecurityLogFilter.class.getName());
-    // The test profile raises the root level to WARN; force INFO so the filter's INFO request log
-    // is emitted (and, being below DEBUG, takes the synchronous non-body branch).
+    // The test profile raises the root level to WARN; force INFO so the filter's INFO request log is emitted.
     originalLevel = filterLogger.getLevel();
     filterLogger.setLevel(Level.INFO);
     filterLogger.addHandler(logHandler);

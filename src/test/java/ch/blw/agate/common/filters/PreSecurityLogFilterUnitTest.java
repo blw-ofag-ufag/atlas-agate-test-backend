@@ -2,15 +2,12 @@ package ch.blw.agate.common.filters;
 
 import static ch.blw.agate.common.utils.LogUtil.structuredFields;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.lenient;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import ch.blw.agate.common.utils.RecordingLogHandler;
 import io.vertx.core.Handler;
-import io.vertx.core.buffer.Buffer;
 import io.vertx.core.http.HttpHeaders;
 import io.vertx.core.http.HttpMethod;
 import io.vertx.core.http.HttpServerRequest;
@@ -33,8 +30,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * Covers the branches of {@link PreSecurityLogFilter} that the {@code @QuarkusTest} in
- * {@link PreSecurityLogFilterTest} does not reach (query string, request body at DEBUG, binary
- * content types, OPTIONS and non-API paths) with a mocked {@link RoutingContext}.
+ * {@link PreSecurityLogFilterTest} does not reach (query string, OPTIONS and non-API paths) with a
+ * mocked {@link RoutingContext}.
  */
 @ExtendWith(MockitoExtension.class)
 class PreSecurityLogFilterUnitTest {
@@ -106,36 +103,6 @@ class PreSecurityLogFilterUnitTest {
         .containsEntry("operation", "rest.response")
         .containsEntry("status", 200);
     verify(ctx).next();
-  }
-
-  @Test
-  void givenJsonBody_whenDebug_thenBodyIsLogged() {
-    LOGGER.setLevel(Level.DEBUG);
-    givenRequest(HttpMethod.POST, CONTEXT_ROOT + "/api/user", null, "application/json");
-
-    filter.logRequests(ctx);
-    @SuppressWarnings("unchecked")
-    ArgumentCaptor<Handler<Buffer>> bodyHandler = ArgumentCaptor.forClass(Handler.class);
-    verify(request).bodyHandler(bodyHandler.capture());
-    bodyHandler.getValue().handle(Buffer.buffer("{\"name\":\"test\"}"));
-
-    assertThat(LOG_HANDLER.getRecords()).hasSize(1);
-    assertThat(structuredFields(LOG_HANDLER.getRecords().get(0)))
-        .containsEntry("operation", "rest.request")
-        .containsEntry("contentType", "application/json")
-        .containsEntry("body", "{\"name\":\"test\"}");
-  }
-
-  @Test
-  void givenBinaryContentType_whenDebug_thenBodyIsNotRead() {
-    LOGGER.setLevel(Level.DEBUG);
-    givenRequest(HttpMethod.POST, CONTEXT_ROOT + "/api/upload", null, "Application/PDF");
-
-    filter.logRequests(ctx);
-
-    verify(request, never()).bodyHandler(any());
-    assertThat(LOG_HANDLER.getRecords()).hasSize(1);
-    assertThat(structuredFields(LOG_HANDLER.getRecords().get(0))).doesNotContainKey("body");
   }
 
   @Test
