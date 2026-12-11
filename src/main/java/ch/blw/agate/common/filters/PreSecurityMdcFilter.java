@@ -38,13 +38,16 @@ public class PreSecurityMdcFilter {
   private String getUserId(RoutingContext context) {
     String authHeader = context.request().getHeader(HttpHeaders.AUTHORIZATION);
     if (authHeader != null && authHeader.startsWith("Bearer ")) {
-      String token = authHeader.substring(7);
-      JsonObject jwtData = JWT.parse(token);
-      return Optional.ofNullable(jwtData.getJsonObject("payload")).map(payload -> payload.getString("sub"))
-          .orElse("unknown");
+      try {
+        String token = authHeader.substring(7);
+        JsonObject jwtData = JWT.parse(token);
+        return Optional.ofNullable(jwtData.getJsonObject("payload")).map(payload -> payload.getString("sub"))
+            .orElse("unknown");
+      } catch (RuntimeException _) {
+        // Malformed token (bad Base64 / invalid JSON): no identity, same as without a header;
+        // Quarkus security rejects the request with 401 and logs the actual auth failure.
+      }
     }
     return "anonymous";
   }
-
-
 }

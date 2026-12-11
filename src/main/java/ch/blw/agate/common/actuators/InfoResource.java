@@ -1,5 +1,6 @@
 package ch.blw.agate.common.actuators;
 
+import jakarta.annotation.security.PermitAll;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
@@ -9,13 +10,9 @@ import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
-/**
- * Provides an endpoint for retrieving system information. It enhances monitoring and debugging for running services.
- *
- * @CommentLastReviewed 2025-08-25
- */
-
+/** Application name and version, read by the test frontend's footer; public on purpose. */
 @Path(InfoResource.PATH)
+@PermitAll
 @RequiredArgsConstructor
 public class InfoResource {
   public static final String PATH = "/q/info";

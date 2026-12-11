@@ -25,6 +25,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
     description = "Provides user information")
 @RunOnVirtualThread
 @RequiredArgsConstructor
+// No role on token and UserInfo on purpose: they show any logged-in user their own token, also without a role.
 @Authenticated
 public class UserController {
 
@@ -48,7 +49,6 @@ public class UserController {
       operationId = "getUserInfo",
       description = "Retrieves userinfo for the currently authenticated user.")
   @Produces(MediaType.APPLICATION_JSON)
-  @Authenticated
   public JsonObject getUserInfo() {
     return authenticationService.getUserInfoOrElseThrow().getJsonObject();
   }

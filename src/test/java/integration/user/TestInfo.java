@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ch.blw.agate.user.controller.UserController;
 import integration.testutils.AuthTestUtils;
 import io.quarkus.test.junit.QuarkusTest;
+import io.restassured.RestAssured;
 import io.restassured.common.mapper.TypeRef;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +41,13 @@ public class TestInfo {
   @Test
   void givenTokenForAnotherAudience_whenGetUserToken_thenUnauthorized() {
     AuthTestUtils.requestAsForeignAudience(EINWILLIGER_ERIKA)
+        .when().get(UserController.PATH + "/user-token")
+        .then().statusCode(401);
+  }
+
+  @Test
+  void givenMalformedToken_whenGetUserToken_thenUnauthorized() {
+    RestAssured.given().auth().oauth2("not-a-jwt")
         .when().get(UserController.PATH + "/user-token")
         .then().statusCode(401);
   }
