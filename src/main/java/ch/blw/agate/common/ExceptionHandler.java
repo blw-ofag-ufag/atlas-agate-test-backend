@@ -15,6 +15,8 @@ import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
+import jakarta.xml.ws.WebServiceException;
+import jakarta.xml.ws.soap.SOAPFaultException;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -52,7 +54,7 @@ public class ExceptionHandler {
   }
 
   @ServerExceptionMapper(MismatchedInputException.class)
-  public Response handleValidationException(MismatchedInputException ex) {
+  public Response handleMismatchedInput(MismatchedInputException ex) {
     log.warn("MismatchedInputException: {}", ex.getMessage(), ex);
     return Response.status(Status.BAD_REQUEST)
         .entity(createResponse(DEFAULT_EXCEPTION_MESSAGE, ex.getMessage()))
@@ -68,9 +70,10 @@ public class ExceptionHandler {
         .build();
   }
 
+  /** 400 by the api-design status table, but logged as an error: here a broken invariant, never bad input. */
   @ServerExceptionMapper(IllegalStateException.class)
   public Response handleIllegalStateException(IllegalStateException ex) {
-    log.warn("IllegalStateException: {}", ex.getMessage(), ex);
+    log.error("IllegalStateException: {}", ex.getMessage(), ex);
     return Response.status(Status.BAD_REQUEST)
         .entity(createResponse(DEFAULT_EXCEPTION_MESSAGE, ex.getMessage()))
         .build();
@@ -98,10 +101,16 @@ public class ExceptionHandler {
         .build();
   }
 
+  /** Keeps the exception's status; only a server error is logged as an error, a rejected request as a warning. */
   @ServerExceptionMapper(WebApplicationException.class)
   public Response handleWebAppException(WebApplicationException ex) {
-    log.error("WebApplicationException: {}", ex.getMessage(), ex);
-    return Response.status(ex.getResponse().getStatus())
+    int status = ex.getResponse().getStatus();
+    if (status >= Status.INTERNAL_SERVER_ERROR.getStatusCode()) {
+      log.error("WebApplicationException: {}", ex.getMessage(), ex);
+    } else {
+      log.warn("WebApplicationException: {}", ex.getMessage(), ex);
+    }
+    return Response.status(status)
         .entity(createResponse("Web exception", ex.getMessage()))
         .build();
   }
@@ -112,6 +121,24 @@ public class ExceptionHandler {
     log.error("ExternalWebServiceException: {}", ex.getMessage(), ex);
     return Response.status(Status.BAD_GATEWAY)
         .entity(createExternalServiceFailedResponse("External service failed", 0, ex.getMessage()))
+        .build();
+  }
+
+  /** The SOAP call got an answer, but a fault: from agate-backend, or the token server refused the client's token request. */
+  @ServerExceptionMapper(SOAPFaultException.class)
+  public Response handleSoapFault(SOAPFaultException ex) {
+    log.error("SOAPFaultException: {}", ex.getMessage(), ex);
+    return Response.status(Status.BAD_GATEWAY)
+        .entity(createExternalServiceFailedResponse("External service failed", 0, ex.getMessage()))
+        .build();
+  }
+
+  /** The SOAP call got no answer at all: connection refused, timeout, unknown host. */
+  @ServerExceptionMapper(WebServiceException.class)
+  public Response handleWebServiceException(WebServiceException ex) {
+    log.error("WebServiceException: {}", ex.getMessage(), ex);
+    return Response.status(Status.GATEWAY_TIMEOUT)
+        .entity(createExternalServiceFailedResponse("External service unavailable", 0, ex.getMessage()))
         .build();
   }
 
