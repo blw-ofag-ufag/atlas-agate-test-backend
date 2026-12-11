@@ -1,6 +1,12 @@
 atlas:
   exception-handling:
     return-debug: false
+  # Target of the Agate SOAP client and its token server, read by the CXF and OIDC client keys below. Quarkus treats
+  # those as optional; as mapping properties without default (SoapClientConfig) they are required, so a stage without
+  # SOAP_ENDPOINT_URL or OIDC_CLIENT_AUTH_SERVER_URL does not start.
+  soap-client:
+    endpoint-url: ${SOAP_ENDPOINT_URL}
+    token-server-url: ${OIDC_CLIENT_AUTH_SERVER_URL}
 quarkus:
   application:
     name: "Agate test backend"
@@ -17,22 +23,9 @@ quarkus:
             - src/main/resources/wsdl/bindings.xjb
     client:
       adminService:
-        client-endpoint-url: ${SOAP_ENDPOINT_URL:https://backend.blw-agate-dev.pc-core.isceco.admin.ch/backend/soap/AdminService/v1_44}
+        client-endpoint-url: ${atlas.soap-client.endpoint-url}
         service-interface: ch.blw.agate.user.soap.generated.AdminService
         out-interceptors: "#bearerTokenInterceptor"
-  #  datasource:
-  #    db-kind: postgresql
-  #    jdbc:
-  #      driver: org.postgresql.Driver
-  #  flyway:
-  #    baseline-on-migrate: true
-  #    locations:
-  #      - classpath:db/migration
-  #    migrate-at-start: true
-  #  hibernate-orm:
-  #    mapping:
-  #      format:
-  #        global: ignore # See https://github.com/quarkusio/quarkus/wiki/Migration-Guide-3.26#jackson-based-json-serialization
   http:
     root-path: /test-backend
     auth:
@@ -80,10 +73,6 @@ quarkus:
       # are populated in the MDC) without shipping them anywhere. Set this to "otlp" and configure
       # quarkus.otel.exporter.otlp.endpoint per environment to actually export traces.
       exporter: none
-  observability:
-    # quarkus-opentelemetry pulls in the Grafana LGTM Dev Service in dev mode, which starts a container
-    # and redirects the OTel exporter to it. Not needed while traces are only used for log correlation.
-    enabled: false
   micrometer:
     enabled: true
     binder:
@@ -105,7 +94,7 @@ quarkus:
       format: >-
         %d{yyyy-MM-dd HH:mm:ss,SSS} %-5p %s [%c] (%t) traceId: %X{traceId}, spanId: %X{spanId}, userId: %X{userId},  api: %X{api}%e%n
     # quarkus-logging-json (Quarkiverse): renders the console output as JSON and maps kv(...)
-    # structured arguments onto top-level fields. Disabled in the local profile so the
+    # structured arguments onto top-level fields. Disabled in the dev profile so the
     # quarkus.log.console.format above is what you actually read during development.
     json:
       console:
@@ -113,20 +102,26 @@ quarkus:
       pretty-print: false
   oidc:
     authentication:
-      pkce-required: true
       user-info-required: true
-  # oidc-client:
-  #    agis-api:
-  #      grant:
-  #        type: CLIENT
-  #      refresh-token-time-skew: 1M # Refreshs the token one minute before it expires to avoid timing issues
-  #  rest-client:
-  #    agis-register-api:
-  #      key-store-type: PKCS12
-  #    agis-structure-api:
-  #      key-store-type: PKCS12
-  #    agis-eco-etho-api:
-  #      key-store-type: PKCS12
+    token:
+      # Rejects tokens issued for other services.
+      audience: agridata-backend
+  # Token of the SOAP client (BearerTokenInterceptor): client_credentials over mTLS on the stages.
+  oidc-client:
+    auth-server-url: ${atlas.soap-client.token-server-url}
+    client-id: agate-test-backend
+    # atlas-agate-backend reads the caller's UserInfo, which Keycloak serves only for tokens with openid.
+    scopes:
+      - openid
+    # A fixed token path instead of discovery at startup, so an unreachable token server does not stop the start.
+    discovery-enabled: false
+    token-path: /protocol/openid-connect/token
+    grant:
+      type: client
+    tls:
+      # Keystore and its password come from QUARKUS_TLS_MTLS_KEY_STORE_P12_PATH and _PASSWORD; without them a stage
+      # does not start. Dev mode and tests switch mTLS off.
+      tls-configuration-name: mtls
   smallrye-openapi:
     info-description: This API provides access to the agate test application
     info-title: agate test API
@@ -137,24 +132,7 @@ quarkus:
     always-include: true
     oauth-scopes: openid offline_access
     oauth-use-pkce-with-authorization-code-grant: true
-    enabled: true
-"%production":
-  quarkus:
-    oidc-client:
-      auth-server-url: ${OIDC_CLIENT_AUTH_SERVER_URL:https://backend.blw-agate-dev.pc-core.isceco.admin.ch:8443/idp/realms/agate}
-      client-id: agate-test-backend
-      scopes:
-        - openid
-      discovery-enabled: false
-      token-path: /protocol/openid-connect/token
-      jwks-path: /protocol/openid-connect/certs
-      grant:
-        type: client
-      tls:
-        tls-configuration-name: agate-mtls
-    tls:
-      agate-mtls:
-        key-store:
-          p12:
-            path: ${MTLS_CLIENT_KEYSTORE_PATH:/deployments/certs/agate-client.p12}
-            password: ${MTLS_CLIENT_KEYSTORE_PASSWORD}
+    # Build-time: a stage variable has no effect. The public client whose tokens carry the audience agridata-backend.
+    oauth-client-id: agridata
+    # Off unless switched on: application-dev.yml for dev mode, QUARKUS_SWAGGER_UI_ENABLED=true on a stage.
+    enabled: false

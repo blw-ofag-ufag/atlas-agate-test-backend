@@ -1,0 +1,62 @@
+atlas:
+  exception-handling:
+    return-debug: true
+  # The locally running atlas-agate-backend and the Keycloak Dev Service below.
+  # ATLAS_SOAP_CLIENT_ENDPOINT_URL points the SOAP client elsewhere.
+  soap-client:
+    endpoint-url: http://localhost:8901/backend/soap/AdminService/v1_44
+    token-server-url: http://localhost:9999/realms/agate
+quarkus:
+  console:
+    color: true
+  http:
+    cors:
+      origins:
+        - http://localhost:4200
+  keycloak:
+    # Shared with atlas-agate-backend on port 9999. Keep image-name and realm-name in sync with
+    # application-test.yml. realm-path is relative to the module root (dev mode runs from there).
+    devservices:
+      enabled: true
+      image-name: 681832766879.dkr.ecr.eu-central-2.amazonaws.com/keycloak:1.1.2-rc.1
+      realm-name: agate
+      port: 9999
+      realm-path: src/test/resources/agate-realm.json
+      # The default 4S is too short for the realm import on a cold container start.
+      web-client-timeout: 10S
+      # Fixed issuer for every caller, whatever host it uses; identical in atlas-agate-backend (shared container).
+      container-env:
+        KC_HOSTNAME: http://localhost:9999
+        KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+  log:
+    json:
+      console:
+        enabled: false
+    category:
+      ch.blw.agate.common.filters:
+        level: INFO
+      io.quarkus.oidc.client:
+        level: WARN
+      io.quarkus.rest.client:
+        level: WARN
+      org.jboss.resteasy.reactive.client.logging:
+        level: WARN
+      org.jboss.resteasy.reactive.server.logging:
+        level: WARN
+      ch.blw.agate.common.filters.RestClientLoggingFilter:
+        level: INFO
+    level: INFO
+  # The SOAP client gets its token with a secret instead of mTLS: client tvd-agate-api carries the
+  # agate.Agate_Api_Identitas role the SOAP endpoint requires.
+  oidc-client:
+    client-id: tvd-agate-api
+    credentials:
+      secret: secret
+    tls:
+      tls-configuration-name: ""
+  swagger-ui:
+    enabled: true
+  observability:
+    # quarkus-opentelemetry pulls in the Grafana LGTM Dev Service in dev mode, which starts a container
+    # and redirects the OTel exporter to it. Not needed while traces are only used for log correlation.
+    enabled: false
