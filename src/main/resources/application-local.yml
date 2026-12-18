@@ -36,16 +36,26 @@ quarkus:
     # application-test.yml. realm-path is relative to the module root (dev mode runs from there).
     devservices:
       enabled: true
-      image-name: 681832766879.dkr.ecr.eu-central-2.amazonaws.com/keycloak:1.1.2-rc.1
+      image-name: 681832766879.dkr.ecr.eu-central-2.amazonaws.com/keycloak:1.2.0-rc.1
       realm-name: agate
       port: 9999
       realm-path: src/test/resources/agate-realm.json
       # The default 4S is too short for the realm import on a cold container start.
       web-client-timeout: 10S
+      # Whichever backend starts first owns the shared container, so the agis-link setup below is identical
+      # in atlas-agate-backend: it makes atlas-agate-backend (8901) reachable as host.testcontainers.internal.
+      host-accessible-ports: 8901
       # Fixed issuer for every caller, whatever host it uses; identical in atlas-agate-backend (shared container).
       container-env:
         KC_HOSTNAME: http://localhost:9999
         KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+        # Required action agis-link (AGIS link code at first login) calls atlas-agate-backend's /api/account-linking.
+        # The token URL is Keycloak's own port inside the container. See atlas-agate-backend
+        # docs/provisioning-and-linking.md.
+        KC_SPI_REQUIRED_ACTION__AGIS_LINK__BACKEND_URL: http://host.testcontainers.internal:8901/backend
+        KC_SPI_REQUIRED_ACTION__AGIS_LINK__CLIENT_ID: agate-keycloak
+        KC_SPI_REQUIRED_ACTION__AGIS_LINK__CLIENT_SECRET: agate-keycloak-secret
+        KC_SPI_REQUIRED_ACTION__AGIS_LINK__TOKEN_URL: http://localhost:8080/realms/agate/protocol/openid-connect/token
   log:
     json:
       console:
