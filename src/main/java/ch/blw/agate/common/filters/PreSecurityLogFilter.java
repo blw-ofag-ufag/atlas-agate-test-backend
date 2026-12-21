@@ -84,7 +84,7 @@ public class PreSecurityLogFilter {
     return Optional.ofNullable(ctx.request().getHeader(HttpHeaders.CONTENT_TYPE)).orElse("");
   }
 
-  boolean logEnabled(RoutingContext ctx) {
+  private boolean logEnabled(RoutingContext ctx) {
     if (!log.isInfoEnabled() || !applyFilterForPath(ctx.request().path())) {
       return false;
     }

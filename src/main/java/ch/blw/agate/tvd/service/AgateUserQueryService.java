@@ -20,7 +20,7 @@ import org.apache.cxf.transport.http.HTTPException;
 @ApplicationScoped
 public class AgateUserQueryService {
 
-  static final int DEFAULT_NUM_RECORDS = 1000;
+  private static final int DEFAULT_NUM_RECORDS = 1000;
 
   private final AdminService adminService;
 
@@ -74,14 +74,14 @@ public class AgateUserQueryService {
     T call() throws BusinessException, TechnicalException;
   }
 
-  static UserQuery buildQuery() {
+  private static UserQuery buildQuery() {
     UserQuery query = new UserQuery();
     query.setNumRecords(DEFAULT_NUM_RECORDS);
     query.setUser(new User());
     return query;
   }
 
-  static UserGetByLoginId buildGetByLoginId(List<String> loginIds) {
+  private static UserGetByLoginId buildGetByLoginId(List<String> loginIds) {
     UserGetByLoginId get = new UserGetByLoginId();
     if (loginIds != null) {
       get.getLoginIds().addAll(loginIds);
@@ -89,7 +89,7 @@ public class AgateUserQueryService {
     return get;
   }
 
-  static TvdUserDto toDto(User user) {
+  private static TvdUserDto toDto(User user) {
     return TvdUserDto.builder()
         .loginId(user.getLoginId())
         .firstName(user.getFirstName())

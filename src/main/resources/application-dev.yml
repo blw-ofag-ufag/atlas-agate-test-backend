@@ -54,14 +54,8 @@ quarkus:
         level: INFO
       io.quarkus.oidc.client:
         level: WARN
-      io.quarkus.rest.client:
-        level: WARN
-      org.jboss.resteasy.reactive.client.logging:
-        level: WARN
       org.jboss.resteasy.reactive.server.logging:
         level: WARN
-      ch.blw.agate.common.filters.RestClientLoggingFilter:
-        level: INFO
     level: INFO
   # The SOAP client gets its token with a secret instead of mTLS: client tvd-agate-api carries the
   # agate.Agate_Api_Identitas role the SOAP endpoint requires.

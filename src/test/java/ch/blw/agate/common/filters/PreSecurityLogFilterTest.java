@@ -3,6 +3,7 @@ package ch.blw.agate.common.filters;
 import static ch.blw.agate.common.utils.LogUtil.structuredFields;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ch.blw.agate.common.utils.LogUtil;
 import ch.blw.agate.common.utils.RecordingLogHandler;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
@@ -19,7 +20,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Verifies that {@link PreSecurityLogFilter} logs the incoming request <em>before</em> security runs
  * (so login failures rejected with 401 on {@code /api} are still logged) and that OpenTelemetry has
- * populated a valid {@code traceId}/{@code spanId} in the MDC at that point.
+ * populated a valid {@code traceId}/{@code spanId} in the MDC at that point; and that it logs the API only.
  */
 @QuarkusTest
 class PreSecurityLogFilterTest {
@@ -88,5 +89,28 @@ class PreSecurityLogFilterTest {
         .as("spanId must be present in MDC at the pre-security filter")
         .isNotNull()
         .isNotBlank();
+  }
+
+  @Test
+  void givenApiRequestWithQuery_thenRequestAndResponseAreLogged() {
+    RestAssured.given().queryParam("page", "2")
+        .when().get(API_PATH)
+        .then().statusCode(401);
+
+    assertThat(logHandler.getRecords()).extracting(LogUtil::structuredFields)
+        .anySatisfy(fields -> assertThat(fields)
+            .containsEntry("operation", "rest.request")
+            .hasEntrySatisfying("uri", uri -> assertThat((String) uri).endsWith(API_PATH + "?page=2")))
+        .anySatisfy(fields -> assertThat(fields)
+            .containsEntry("operation", "rest.response")
+            .containsEntry("status", 401));
+  }
+
+  @Test
+  void givenNonApiPathOrPreflight_thenNothingIsLogged() {
+    RestAssured.given().when().get("/q/health").then().statusCode(200);
+    RestAssured.given().when().options(API_PATH);
+
+    assertThat(logHandler.getRecords()).isEmpty();
   }
 }

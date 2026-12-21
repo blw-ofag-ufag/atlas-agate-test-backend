@@ -9,8 +9,8 @@ public class AuthTestUtils {
 
   private static final KeycloakTestClient keycloakClient = new KeycloakTestClient();
   private static final String TEST_USER_PASSWORD = "secret";
+  // Public client: no secret.
   private static final String CLIENT_ID = "agridata";
-  private static final String CLIENT_SECRET = "secret";
   private static final String FOREIGN_AUDIENCE_CLIENT_ID = "agate";
   private static final String PLAYWRIGHT_CLIENT_ID = "agate-playwright";
   private static final String PLAYWRIGHT_CLIENT_SECRET = "agate-playwright-secret";
@@ -33,7 +33,7 @@ public class AuthTestUtils {
   }
 
   private static String getAccessToken(TestUserEnum user) {
-    return keycloakClient.getAccessToken(user.getUsername(), TEST_USER_PASSWORD, CLIENT_ID, CLIENT_SECRET, List.of("openid"));
+    return keycloakClient.getAccessToken(user.getUsername(), TEST_USER_PASSWORD, CLIENT_ID, null, List.of("openid"));
   }
 }
 

@@ -2,8 +2,6 @@ package ch.blw.agate.common.exceptions;
 
 /**
  * Represents failures when interacting with external services. It conveys details for troubleshooting integrations.
- *
- * @CommentLastReviewed 2025-08-25
  */
 public class ExternalWebServiceException extends RuntimeException {
 

@@ -11,12 +11,10 @@ import io.restassured.RestAssured;
 import io.restassured.common.mapper.TypeRef;
 import java.util.List;
 import java.util.Map;
-import lombok.RequiredArgsConstructor;
 import org.junit.jupiter.api.Test;
 
 @QuarkusTest
-@RequiredArgsConstructor
-public class TestInfo {
+class UserTokenTest {
 
   @Test
   void givenAuthUser_whenGetUserToken_thenUserTokenReturned() {
