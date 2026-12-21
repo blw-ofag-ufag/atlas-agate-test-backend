@@ -14,17 +14,16 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 @Path(UserController.PATH)
-@Slf4j
 @Tag(
     name = "Users",
     description = "Provides user information")
 @RunOnVirtualThread
 @RequiredArgsConstructor
+// No role on token and UserInfo on purpose: they show any logged-in user their own token, also without a role.
 @Authenticated
 public class UserController {
 
@@ -48,7 +47,6 @@ public class UserController {
       operationId = "getUserInfo",
       description = "Retrieves userinfo for the currently authenticated user.")
   @Produces(MediaType.APPLICATION_JSON)
-  @Authenticated
   public JsonObject getUserInfo() {
     return authenticationService.getUserInfoOrElseThrow().getJsonObject();
   }

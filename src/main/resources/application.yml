@@ -143,3 +143,10 @@ quarkus:
     oauth-client-id: agridata
     # Off unless switched on: application-dev.yml for dev mode, QUARKUS_SWAGGER_UI_ENABLED=true on a stage.
     enabled: false
+mp:
+  openapi:
+    scan:
+      exclude:
+        # The generated Nevis SOAP client is no part of the API this backend offers.
+        packages:
+          - ch.blw.agate.user.soap.generated

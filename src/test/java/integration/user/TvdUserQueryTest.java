@@ -13,6 +13,8 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @QuarkusTest
 class TvdUserQueryTest {
@@ -66,5 +68,15 @@ class TvdUserQueryTest {
         .queryParam("loginId", "3365033")
         .when().get(TvdUserController.PATH + "/users/by-login-id")
         .then().statusCode(401);
+  }
+
+  /** At least one login ID, none blank; checked before agate-backend is called. */
+  @ParameterizedTest
+  @ValueSource(strings = {"", "?loginId=", "?loginId=3365033&loginId=%20"})
+  void givenNoOrBlankLoginId_whenGetUsersByLoginId_thenBadRequest(String query) {
+    AuthTestUtils.requestAsPlaywrightClient()
+        .urlEncodingEnabled(false)
+        .when().get(TvdUserController.PATH + "/users/by-login-id" + query)
+        .then().statusCode(400);
   }
 }
