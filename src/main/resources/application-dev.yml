@@ -9,6 +9,11 @@ atlas:
 quarkus:
   console:
     color: true
+  cxf:
+    # SOAP payloads of the client in the log; dev mode only, since they carry personal data (here of the realm's test users).
+    logging:
+      enabled-for: clients
+      limit: 4096
   http:
     cors:
       origins:
@@ -44,6 +49,8 @@ quarkus:
         enabled: false
     category:
       ch.blw.agate.common.filters:
+        level: INFO
+      org.apache.cxf.services:
         level: INFO
       io.quarkus.oidc.client:
         level: WARN

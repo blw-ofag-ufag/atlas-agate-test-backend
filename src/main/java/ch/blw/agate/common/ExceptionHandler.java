@@ -4,6 +4,7 @@ package ch.blw.agate.common;
 import ch.blw.agate.common.dto.ExceptionDto;
 import ch.blw.agate.common.dto.ExceptionEnum;
 import ch.blw.agate.common.dto.ExternalServiceExceptionDto;
+import ch.blw.agate.common.exceptions.ExternalServiceUnavailableException;
 import ch.blw.agate.common.exceptions.ExternalWebServiceException;
 import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import io.opentelemetry.api.trace.Span;
@@ -52,7 +53,7 @@ public class ExceptionHandler {
   }
 
   @ServerExceptionMapper(MismatchedInputException.class)
-  public Response handleValidationException(MismatchedInputException ex) {
+  public Response handleMismatchedInput(MismatchedInputException ex) {
     log.warn("MismatchedInputException: {}", ex.getMessage(), ex);
     return Response.status(Status.BAD_REQUEST)
         .entity(createResponse(DEFAULT_EXCEPTION_MESSAGE, ex.getMessage()))
@@ -68,9 +69,10 @@ public class ExceptionHandler {
         .build();
   }
 
+  /** 400 by the api-design status table, but logged as an error: here a broken invariant, never bad input. */
   @ServerExceptionMapper(IllegalStateException.class)
   public Response handleIllegalStateException(IllegalStateException ex) {
-    log.warn("IllegalStateException: {}", ex.getMessage(), ex);
+    log.error("IllegalStateException: {}", ex.getMessage(), ex);
     return Response.status(Status.BAD_REQUEST)
         .entity(createResponse(DEFAULT_EXCEPTION_MESSAGE, ex.getMessage()))
         .build();
@@ -98,10 +100,16 @@ public class ExceptionHandler {
         .build();
   }
 
+  /** Keeps the exception's status; only a server error is logged as an error, a rejected request as a warning. */
   @ServerExceptionMapper(WebApplicationException.class)
   public Response handleWebAppException(WebApplicationException ex) {
-    log.error("WebApplicationException: {}", ex.getMessage(), ex);
-    return Response.status(ex.getResponse().getStatus())
+    int status = ex.getResponse().getStatus();
+    if (status >= Status.INTERNAL_SERVER_ERROR.getStatusCode()) {
+      log.error("WebApplicationException: {}", ex.getMessage(), ex);
+    } else {
+      log.warn("WebApplicationException: {}", ex.getMessage(), ex);
+    }
+    return Response.status(status)
         .entity(createResponse("Web exception", ex.getMessage()))
         .build();
   }
@@ -111,7 +119,15 @@ public class ExceptionHandler {
   public Response handleExternalWebServiceException(ExternalWebServiceException ex) {
     log.error("ExternalWebServiceException: {}", ex.getMessage(), ex);
     return Response.status(Status.BAD_GATEWAY)
-        .entity(createExternalServiceFailedResponse("External service failed", 0, ex.getMessage()))
+        .entity(createExternalServiceFailedResponse("External service failed", ex.getUpstreamStatus(), ex.getMessage()))
+        .build();
+  }
+
+  @ServerExceptionMapper(ExternalServiceUnavailableException.class)
+  public Response handleExternalServiceUnavailable(ExternalServiceUnavailableException ex) {
+    log.error("ExternalServiceUnavailableException: {}", ex.getMessage(), ex);
+    return Response.status(Status.GATEWAY_TIMEOUT)
+        .entity(createExternalServiceFailedResponse("External service unavailable", 0, ex.getMessage()))
         .build();
   }
 

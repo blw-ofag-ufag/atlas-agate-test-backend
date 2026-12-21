@@ -1,6 +1,6 @@
 atlas:
-  # No test calls agate-backend (the SOAP service is mocked); the values only let the application start.
   soap-client:
+    # Tests call a stub of agate-backend instead (SoapStubResource); this value only completes the profile.
     endpoint-url: http://localhost:8901/backend/soap/AdminService/v1_44
     token-server-url: ${quarkus.oidc.auth-server-url}
 quarkus:
@@ -24,6 +24,10 @@ quarkus:
       # Testcontainers: logs the image of every started container.
       tc:
         level: INFO
+  # Real client_credentials grant against the Keycloak Dev Service, with a secret instead of mTLS, as in dev mode.
   oidc-client:
+    client-id: tvd-agate-api
+    credentials:
+      secret: secret
     tls:
       tls-configuration-name: ""
