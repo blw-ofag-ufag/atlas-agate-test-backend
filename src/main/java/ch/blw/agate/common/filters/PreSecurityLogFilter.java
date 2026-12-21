@@ -85,16 +85,10 @@ public class PreSecurityLogFilter {
   }
 
   boolean logEnabled(RoutingContext ctx) {
-    if (!log.isInfoEnabled()) {
+    if (!log.isInfoEnabled() || !applyFilterForPath(ctx.request().path())) {
       return false;
     }
-    if (!applyFilterForPath(ctx.request().path())) {
-      return false;
-    }
-    if (HttpMethod.OPTIONS.name().equals(ctx.request().method().name())) {
-      return log.isTraceEnabled();
-    }
-    return log.isDebugEnabled() || log.isTraceEnabled() || log.isInfoEnabled();
+    return !HttpMethod.OPTIONS.name().equals(ctx.request().method().name()) || log.isTraceEnabled();
   }
 
   private boolean applyFilterForPath(String path) {

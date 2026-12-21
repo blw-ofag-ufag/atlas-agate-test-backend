@@ -25,9 +25,12 @@ quarkus:
         client-endpoint-url: ${atlas.soap-client.endpoint-url}
         service-interface: ch.blw.agate.user.soap.generated.AdminService
         out-interceptors: "#bearerTokenInterceptor"
-    # No SOAP payload logging outside dev mode: the responses carry personal data.
+    # No SOAP payload logging outside dev mode: the responses carry personal data. Switched on anyway, the token stays masked.
     logging:
       enabled-for: none
+      sensitive-protocol-header-names:
+        - Authorization
+        - Cookie
   http:
     root-path: /test-backend
     auth:

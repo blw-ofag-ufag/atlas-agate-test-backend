@@ -14,8 +14,6 @@ quarkus:
     logging:
       enabled-for: clients
       limit: 4096
-      # Masks the client's bearer token.
-      sensitive-protocol-header-names: Authorization
   http:
     cors:
       origins:
