@@ -5,6 +5,8 @@ import ch.blw.agate.user.dto.TvdUserDto;
 import ch.blw.agate.user.soap.AgateUserQueryService;
 import io.smallrye.common.annotation.RunOnVirtualThread;
 import jakarta.annotation.security.RolesAllowed;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
@@ -60,7 +62,7 @@ public class TvdUserController {
   @APIResponse(responseCode = "504", description = "agate-backend did not answer",
       content = @Content(schema = @Schema(implementation = ExternalServiceExceptionDto.class)))
   @Produces(MediaType.APPLICATION_JSON)
-  public List<TvdUserDto> getUsersByLoginId(@QueryParam("loginId") List<String> loginIds) {
+  public List<TvdUserDto> getUsersByLoginId(@QueryParam("loginId") @NotEmpty List<@NotBlank String> loginIds) {
     return agateUserQueryService.getUsersByLoginId(loginIds);
   }
 }
