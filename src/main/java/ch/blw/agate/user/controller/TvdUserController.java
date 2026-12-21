@@ -1,5 +1,6 @@
 package ch.blw.agate.user.controller;
 
+import ch.blw.agate.common.dto.ExternalServiceExceptionDto;
 import ch.blw.agate.user.dto.TvdUserDto;
 import ch.blw.agate.user.soap.AgateUserQueryService;
 import io.smallrye.common.annotation.RunOnVirtualThread;
@@ -12,6 +13,10 @@ import jakarta.ws.rs.core.MediaType;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 @Path(TvdUserController.PATH)
@@ -32,6 +37,12 @@ public class TvdUserController {
   @Operation(
       operationId = "queryTvdUsers",
       description = "Queries users from the Agate SOAP API (queryUsers) and returns them as DTOs.")
+  @APIResponse(responseCode = "200", description = "OK",
+      content = @Content(schema = @Schema(type = SchemaType.ARRAY, implementation = TvdUserDto.class)))
+  @APIResponse(responseCode = "502", description = "agate-backend or the token server answered with an error",
+      content = @Content(schema = @Schema(implementation = ExternalServiceExceptionDto.class)))
+  @APIResponse(responseCode = "504", description = "agate-backend did not answer",
+      content = @Content(schema = @Schema(implementation = ExternalServiceExceptionDto.class)))
   @Produces(MediaType.APPLICATION_JSON)
   public List<TvdUserDto> queryUsers() {
     return agateUserQueryService.queryUsers();
@@ -42,6 +53,12 @@ public class TvdUserController {
   @Operation(
       operationId = "getTvdUsersByLoginId",
       description = "Fetches users from the Agate SOAP API (getUsersByLoginId) by loginId and returns them as DTOs.")
+  @APIResponse(responseCode = "200", description = "OK",
+      content = @Content(schema = @Schema(type = SchemaType.ARRAY, implementation = TvdUserDto.class)))
+  @APIResponse(responseCode = "502", description = "agate-backend or the token server answered with an error",
+      content = @Content(schema = @Schema(implementation = ExternalServiceExceptionDto.class)))
+  @APIResponse(responseCode = "504", description = "agate-backend did not answer",
+      content = @Content(schema = @Schema(implementation = ExternalServiceExceptionDto.class)))
   @Produces(MediaType.APPLICATION_JSON)
   public List<TvdUserDto> getUsersByLoginId(@QueryParam("loginId") List<String> loginIds) {
     return agateUserQueryService.getUsersByLoginId(loginIds);
