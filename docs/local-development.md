@@ -17,8 +17,9 @@ mappers are active and tokens look like on the stages. The test backend has the 
 
 - **Shared container.** In dev mode the container listens on 9999 and is shared with `atlas-agate-backend`:
   whichever backend starts first creates it, the other reuses it. Both set `KC_HOSTNAME=http://localhost:9999`
-  (`container-env`), so every token carries that issuer. A new realm takes effect only once both backends have been
-  restarted.
+  (`container-env`), so every token carries that issuer, and the same settings for the required action `agis-link`,
+  which calls atlas-agate-backend on 8901 (see its `docs/provisioning-and-linking.md`). A new realm takes effect only
+  once both backends have been restarted.
 - **Tokens.** Local calls get their token from the public client `agridata` (users of the realm, password `secret`);
   it carries the audience `agridata-backend` the test backend checks. Request the scope `openid`: the test backend
   reads the caller's UserInfo, which Keycloak serves only for tokens with it. `/api/tvd/*` needs the role
