@@ -34,9 +34,9 @@ Content-Type: application/json
     })
 %}
 
-### query TVD users (proxied to the Agate SOAP API)
+### query TVD users (proxied to the Agate SOAP API, requires agate.Agate_Testsupport)
 GET {{baseUrl}}/api/tvd/users
-Authorization: Bearer {{$auth.token("biosuisse")}}
+Authorization: Bearer {{$auth.token("playwright")}}
 Content-Type: application/json
 
 > {%

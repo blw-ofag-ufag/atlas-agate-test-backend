@@ -29,7 +29,7 @@ public class SwaggerStartupLogger {
   @ConfigProperty(name = "quarkus.http.root-path", defaultValue = "")
   String contextRoot;
 
-  @ConfigProperty(name = "quarkus.swagger-ui.enabled", defaultValue = "true")
+  @ConfigProperty(name = "quarkus.swagger-ui.enabled")
   boolean swaggerUiEnabled;
 
   @PostConstruct

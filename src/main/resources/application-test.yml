@@ -1,27 +1,21 @@
+atlas:
+  # No test calls agate-backend (the SOAP service is mocked); the values only let the application start.
+  soap-client:
+    endpoint-url: http://localhost:8901/backend/soap/AdminService/v1_44
+    token-server-url: ${quarkus.oidc.auth-server-url}
 quarkus:
   http:
     test-timeout: 60s
   console:
     color: true
   keycloak:
-    # Keep image-name and realm-name in sync with application-local.yml.
+    # Keep image-name and realm-name in sync with application-dev.yml.
     devservices:
       image-name: 681832766879.dkr.ecr.eu-central-2.amazonaws.com/keycloak:1.2.0-rc.1
       realm-name: agate
       realm-path: agate-realm.json
-      start-timeout: 300s
       # The default 4S is too short for the realm import on CI.
       web-client-timeout: 10S
-  #  cxf:
-  #    client:
-  #      uid:
-  #        http-conduit-factory: URLConnectionHTTPConduitFactory
-  #        client-endpoint-url: http://localhost:8051/uid-register/findByUid
-  #  flyway:
-  #    locations:
-  #      - classpath:db/migration
-  #      - classpath:db/testdata
-
   log:
     level: WARN
     category:
@@ -30,16 +24,6 @@ quarkus:
       # Testcontainers: logs the image of every started container.
       tc:
         level: INFO
-#  oidc-client:
-#    agis-api:
-#      token-path: http://localhost:8051/agate/token
-#  rest-client:
-#    agis-register-api:
-#      url: http://localhost:8051/agis/register-data/1
-#
-#  wiremock:
-#    devservices:
-#      enabled: true
-#      files-mapping: src/test/resources/wiremock
-#      port: 8051
-#      reload: true
+  oidc-client:
+    tls:
+      tls-configuration-name: ""

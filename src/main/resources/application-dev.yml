@@ -1,32 +1,14 @@
 atlas:
   exception-handling:
     return-debug: true
+  # The locally running atlas-agate-backend and the Keycloak Dev Service below.
+  # ATLAS_SOAP_CLIENT_ENDPOINT_URL points the SOAP client elsewhere.
+  soap-client:
+    endpoint-url: http://localhost:8901/backend/soap/AdminService/v1_44
+    token-server-url: http://localhost:9999/realms/agate
 quarkus:
-  #  hibernate-orm:
-  #    log:
-  #      sql: false
-  #      format-sql: true
   console:
     color: true
-  #  cxf:
-  #    client:
-  #      uid:
-  #        http-conduit-factory: URLConnectionHTTPConduitFactory
-  #        client-endpoint-url: http://localhost:8050/uid-register/findByUid
-  #  datasource:
-  #    devservices:
-  #      db-name: agridata
-  #      enabled: true
-  #      password: secret
-  #      port: 5432
-  #      username: admin
-  #  flyway:
-  #    locations:
-  #      - classpath:db/migration
-  cxf:
-    client:
-      adminService:
-        client-endpoint-url: ${SOAP_ENDPOINT_URL:http://localhost:8901/backend/soap/AdminService/v1_44}
   http:
     cors:
       origins:
@@ -62,9 +44,7 @@ quarkus:
         enabled: false
     category:
       ch.blw.agate.common.filters:
-        level: info
-      io.quarkiverse.wiremock.devservice.WireMockServer:
-        level: WARN
+        level: INFO
       io.quarkus.oidc.client:
         level: WARN
       io.quarkus.rest.client:
@@ -74,53 +54,19 @@ quarkus:
       org.jboss.resteasy.reactive.server.logging:
         level: WARN
       ch.blw.agate.common.filters.RestClientLoggingFilter:
-        level: info
-    level: info
-
-  # We use 2 oidc tenants to verify simultaneous access to the backend. This is prerequisite because when migrating from old to new agate there will be period where both tenants are active.
-  oidc:
-    resolve-tenants-with-issuer: true
-    agate-local:
-      auth-server-url: http://localhost:9999/realms/agate
-      application-type: service
-      authentication:
-        user-info-required: true
-      token:
-        audience: agridata-backend
-    agate-dev:
-      auth-server-url: https://backend.blw-agate-dev.pc-core.isceco.admin.ch/idp/realms/agate
-      application-type: service
-      authentication:
-        user-info-required: true
-      token:
-        audience: agridata-backend
-
-
-  # The SOAP client fetches its token from the Keycloak Dev Service (client tvd-agate-api carries the
-  # agate.Agate_Api_Identitas role required by the SOAP endpoint), so run atlas-agate-backend locally
-  # alongside or point SOAP_ENDPOINT_URL elsewhere.
+        level: INFO
+    level: INFO
+  # The SOAP client gets its token with a secret instead of mTLS: client tvd-agate-api carries the
+  # agate.Agate_Api_Identitas role the SOAP endpoint requires.
   oidc-client:
-    auth-server-url: http://localhost:9999/realms/agate
     client-id: tvd-agate-api
     credentials:
       secret: secret
-    # atlas-agate-backend reads the caller's UserInfo, which Keycloak serves only for tokens with openid.
-    scopes:
-      - openid
-    grant:
-      type: client
-  #  rest-client:
-  #    agis-register-api:
-  #      url: http://localhost:8050/agis/register-data/1
-  #    logging:
-  #      body-limit: 10240
-  #      scope: request-response
-  smallrye-openapi:
-    oidc-open-id-connect-url: http://localhost:9999/realms/agate/.well-known/openid-configuration
+    tls:
+      tls-configuration-name: ""
   swagger-ui:
-    oauth-client-id: agate
+    enabled: true
   observability:
     # quarkus-opentelemetry pulls in the Grafana LGTM Dev Service in dev mode, which starts a container
     # and redirects the OTel exporter to it. Not needed while traces are only used for log correlation.
     enabled: false
-

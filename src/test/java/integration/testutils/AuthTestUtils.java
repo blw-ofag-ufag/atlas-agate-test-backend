@@ -11,12 +11,20 @@ public class AuthTestUtils {
   private static final String TEST_USER_PASSWORD = "secret";
   private static final String CLIENT_ID = "agridata";
   private static final String CLIENT_SECRET = "secret";
+  private static final String FOREIGN_AUDIENCE_CLIENT_ID = "agate";
   private static final String PLAYWRIGHT_CLIENT_ID = "agate-playwright";
   private static final String PLAYWRIGHT_CLIENT_SECRET = "agate-playwright-secret";
 
   public static RequestSpecification requestAs(TestUserEnum user) {
     return RestAssured.given()
         .auth().oauth2(getAccessToken(user));
+  }
+
+  /** A token of the user issued for the Agate portal: it lacks the audience agridata-backend. */
+  public static RequestSpecification requestAsForeignAudience(TestUserEnum user) {
+    return RestAssured.given()
+        .auth().oauth2(keycloakClient.getAccessToken(user.getUsername(), TEST_USER_PASSWORD, FOREIGN_AUDIENCE_CLIENT_ID, null,
+            List.of("openid")));
   }
 
   public static RequestSpecification requestAsPlaywrightClient() {

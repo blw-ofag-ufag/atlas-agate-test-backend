@@ -36,4 +36,11 @@ public class TestInfo {
     assertThat(roles).extracting(r -> r.get("string"))
         .containsExactlyInAnyOrder(AGATE_AGRIDATA_PRODUCER_ROLE);
   }
+
+  @Test
+  void givenTokenForAnotherAudience_whenGetUserToken_thenUnauthorized() {
+    AuthTestUtils.requestAsForeignAudience(EINWILLIGER_ERIKA)
+        .when().get(UserController.PATH + "/user-token")
+        .then().statusCode(401);
+  }
 }
