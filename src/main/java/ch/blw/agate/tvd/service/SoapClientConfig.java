@@ -1,4 +1,4 @@
-package ch.blw.agate.user.config;
+package ch.blw.agate.tvd.service;
 
 import io.quarkus.arc.Unremovable;
 import io.smallrye.config.ConfigMapping;

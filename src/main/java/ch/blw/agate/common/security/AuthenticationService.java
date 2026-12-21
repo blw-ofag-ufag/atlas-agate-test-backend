@@ -1,4 +1,4 @@
-package ch.blw.agate.common.services;
+package ch.blw.agate.common.security;
 
 import io.quarkus.oidc.UserInfo;
 import io.quarkus.oidc.runtime.OidcJwtCallerPrincipal;

@@ -3,7 +3,7 @@ package ch.blw.agate.common;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import ch.blw.agate.user.config.SoapClientConfig;
+import ch.blw.agate.tvd.service.SoapClientConfig;
 import io.smallrye.config.SmallRyeConfigBuilder;
 import io.smallrye.config.source.yaml.YamlConfigSource;
 import io.smallrye.config.source.yaml.YamlConfigSourceLoader;

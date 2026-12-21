@@ -1,0 +1,407 @@
+{
+  "components" : {
+    "schemas" : {
+      "DummyData" : {
+        "properties" : {
+          "role" : {
+            "type" : "string"
+          },
+          "userId" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ExceptionDto" : {
+        "properties" : {
+          "debugMessage" : {
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "traceId" : {
+            "type" : "string"
+          },
+          "type" : {
+            "$ref" : "#/components/schemas/ExceptionEnum"
+          }
+        },
+        "type" : "object"
+      },
+      "ExceptionEnum" : {
+        "enum" : [ "GENERIC", "EXTERNAL_SERVICE_ERROR", "MAINTENANCE" ],
+        "type" : "string"
+      },
+      "ExternalExceptionDto" : {
+        "properties" : {
+          "debugMessage" : {
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "status" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "traceId" : {
+            "type" : "string"
+          },
+          "type" : {
+            "$ref" : "#/components/schemas/ExceptionEnum"
+          }
+        },
+        "type" : "object"
+      },
+      "JsonValue" : {
+        "properties" : {
+          "valueType" : {
+            "$ref" : "#/components/schemas/ValueType"
+          }
+        },
+        "type" : "object"
+      },
+      "TvdUserDto" : {
+        "properties" : {
+          "clientName" : {
+            "type" : "string"
+          },
+          "extId" : {
+            "type" : "string"
+          },
+          "firstName" : {
+            "type" : "string"
+          },
+          "loginId" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ValueType" : {
+        "enum" : [ "ARRAY", "OBJECT", "STRING", "NUMBER", "TRUE", "FALSE", "NULL" ],
+        "type" : "string"
+      }
+    },
+    "securitySchemes" : {
+      "SecurityScheme" : {
+        "description" : "Authentication",
+        "openIdConnectUrl" : "OIDC-DISCOVERY-URL",
+        "type" : "openIdConnect"
+      }
+    }
+  },
+  "info" : {
+    "description" : "This API provides access to the agate test application",
+    "title" : "agate test API",
+    "x-audience" : "public"
+  },
+  "openapi" : "3.1.0",
+  "paths" : {
+    "/test-backend/api/tvd/users" : {
+      "get" : {
+        "description" : "Queries users from the Agate SOAP API (queryUsers) and returns them as DTOs.",
+        "operationId" : "queryTvdUsers",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/TvdUserDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "description" : "Not Authorized"
+          },
+          "403" : {
+            "description" : "Not Allowed"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExceptionDto"
+                }
+              }
+            },
+            "description" : "Internal server error: unexpected error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExternalExceptionDto"
+                }
+              }
+            },
+            "description" : "agate-backend or the token server answered with an error"
+          },
+          "504" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExternalExceptionDto"
+                }
+              }
+            },
+            "description" : "agate-backend did not answer"
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "agate.Agate_Testsupport" ]
+        } ],
+        "summary" : "Query Users",
+        "tags" : [ "TVD Users" ]
+      }
+    },
+    "/test-backend/api/tvd/users/by-login-id" : {
+      "get" : {
+        "description" : "Fetches users from the Agate SOAP API (getUsersByLoginId) by loginId and returns them as DTOs.",
+        "operationId" : "getTvdUsersByLoginId",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "loginId",
+          "required" : true,
+          "schema" : {
+            "items" : {
+              "pattern" : "\\S",
+              "type" : "string"
+            },
+            "minItems" : 1,
+            "type" : "array"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/TvdUserDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "description" : "Not Authorized"
+          },
+          "403" : {
+            "description" : "Not Allowed"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExceptionDto"
+                }
+              }
+            },
+            "description" : "Internal server error: unexpected error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExternalExceptionDto"
+                }
+              }
+            },
+            "description" : "agate-backend or the token server answered with an error"
+          },
+          "504" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExternalExceptionDto"
+                }
+              }
+            },
+            "description" : "agate-backend did not answer"
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "agate.Agate_Testsupport" ]
+        } ],
+        "summary" : "Get Users By Login Id",
+        "tags" : [ "TVD Users" ]
+      }
+    },
+    "/test-backend/api/user/producer-info" : {
+      "get" : {
+        "description" : "returns dummy data if the user is a agridata producer",
+        "operationId" : "getProducerInfo",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DummyData"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "description" : "Not Authorized"
+          },
+          "403" : {
+            "description" : "Not Allowed"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExceptionDto"
+                }
+              }
+            },
+            "description" : "Internal server error: unexpected error"
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ "agridata.ch.Agridata_Einwilliger" ]
+        } ],
+        "summary" : "Get Producer Info",
+        "tags" : [ "Users" ]
+      }
+    },
+    "/test-backend/api/user/user-info" : {
+      "get" : {
+        "description" : "Retrieves userinfo for the currently authenticated user.",
+        "operationId" : "getUserInfo",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "$ref" : "#/components/schemas/JsonValue"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "description" : "Not Authorized"
+          },
+          "403" : {
+            "description" : "Not Allowed"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExceptionDto"
+                }
+              }
+            },
+            "description" : "Internal server error: unexpected error"
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ ]
+        } ],
+        "summary" : "Get User Info",
+        "tags" : [ "Users" ]
+      }
+    },
+    "/test-backend/api/user/user-token" : {
+      "get" : {
+        "description" : "Retrieves user-token for the currently authenticated user.",
+        "operationId" : "getUserToken",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : { },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "description" : "Not Authorized"
+          },
+          "403" : {
+            "description" : "Not Allowed"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExceptionDto"
+                }
+              }
+            },
+            "description" : "Internal server error: unexpected error"
+          }
+        },
+        "security" : [ {
+          "SecurityScheme" : [ ]
+        } ],
+        "summary" : "Get User Token",
+        "tags" : [ "Users" ]
+      }
+    },
+    "/test-backend/q/info" : {
+      "get" : {
+        "description" : "Returns the application name and version.",
+        "operationId" : "getInfo",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "type" : "string"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExceptionDto"
+                }
+              }
+            },
+            "description" : "Internal server error: unexpected error"
+          }
+        },
+        "summary" : "Info",
+        "tags" : [ "Info" ]
+      }
+    }
+  },
+  "tags" : [ {
+    "description" : "Provides the application name and version",
+    "name" : "Info"
+  }, {
+    "description" : "Queries user data from the Agate SOAP API",
+    "name" : "TVD Users"
+  }, {
+    "description" : "Provides user information",
+    "name" : "Users"
+  } ]
+}

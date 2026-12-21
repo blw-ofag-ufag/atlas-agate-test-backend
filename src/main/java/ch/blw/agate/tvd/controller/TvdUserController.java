@@ -1,8 +1,8 @@
-package ch.blw.agate.user.controller;
+package ch.blw.agate.tvd.controller;
 
 import ch.blw.agate.common.dto.ExternalServiceExceptionDto;
-import ch.blw.agate.user.dto.TvdUserDto;
-import ch.blw.agate.user.soap.AgateUserQueryService;
+import ch.blw.agate.tvd.dto.TvdUserDto;
+import ch.blw.agate.tvd.service.AgateUserQueryService;
 import io.smallrye.common.annotation.RunOnVirtualThread;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.validation.constraints.NotBlank;

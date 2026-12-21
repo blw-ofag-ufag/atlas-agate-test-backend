@@ -1,4 +1,4 @@
-package ch.blw.agate.user.soap;
+package ch.blw.agate.tvd.service;
 
 import jakarta.xml.bind.annotation.adapters.XmlAdapter;
 import java.time.LocalDate;

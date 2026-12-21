@@ -7,7 +7,7 @@ import static org.hamcrest.Matchers.nullValue;
 
 import ch.blw.agate.common.dto.ExceptionEnum;
 import ch.blw.agate.common.utils.LogUtil;
-import ch.blw.agate.user.controller.TvdUserController;
+import ch.blw.agate.tvd.controller.TvdUserController;
 import integration.testutils.AuthTestUtils;
 import integration.testutils.SoapStub;
 import integration.testutils.SoapStubResource;

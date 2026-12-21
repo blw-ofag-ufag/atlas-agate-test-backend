@@ -4,9 +4,9 @@ import static integration.testutils.TestUserEnum.EINWILLIGER_ERIKA;
 import static org.hamcrest.Matchers.hasItems;
 import static org.mockito.Mockito.when;
 
-import ch.blw.agate.user.controller.TvdUserController;
-import ch.blw.agate.user.dto.TvdUserDto;
-import ch.blw.agate.user.soap.AgateUserQueryService;
+import ch.blw.agate.tvd.controller.TvdUserController;
+import ch.blw.agate.tvd.dto.TvdUserDto;
+import ch.blw.agate.tvd.service.AgateUserQueryService;
 import integration.testutils.AuthTestUtils;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;

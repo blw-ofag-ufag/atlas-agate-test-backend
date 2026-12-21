@@ -1,4 +1,4 @@
-package ch.blw.agate.user.soap;
+package ch.blw.agate.tvd.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
