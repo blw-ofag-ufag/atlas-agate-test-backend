@@ -6,8 +6,6 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 /**
  * Defines a DTO for representing exceptions caused by external services. It includes diagnostic fields like trace ID, type, status, and
  * debug message.
- *
- * @CommentLastReviewed 2025-08-25
  */
 
 @Builder

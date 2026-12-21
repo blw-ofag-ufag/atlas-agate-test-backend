@@ -8,8 +8,6 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
  * Logs OpenAPI and Swagger initialization details. It provides visibility into API documentation setup.
- *
- * @CommentLastReviewed 2025-08-25
  */
 
 @Startup

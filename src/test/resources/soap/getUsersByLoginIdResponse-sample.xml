@@ -1,0 +1,9 @@
+<ns:getUsersByLoginIdResponse xmlns:ns="http://adnovum.ch/nevisidm/ws/services/v1">
+  <return>
+    <loginId>3365033</loginId>
+    <extId>184723</extId>
+    <clientName>Default</clientName>
+    <firstName>Ramon</firstName>
+    <name>Rüfenacht</name>
+  </return>
+</ns:getUsersByLoginIdResponse>

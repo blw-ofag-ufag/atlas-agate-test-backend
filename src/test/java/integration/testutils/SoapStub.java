@@ -10,9 +10,10 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Stands in for the SOAP API of agate-backend: answers {@code queryUsers} with {@code soap/queryUsersResponse-sample.xml}, with a
- * SOAP fault once {@link #answerWithFault()} is set, or refuses like agate-backend's HTTP security once {@link #refuseWith(int)} is
- * set. Any other request gets a plain 500, so an unexpected call fails the test.
+ * Stands in for the SOAP API of agate-backend: answers {@code queryUsers} and {@code getUsersByLoginId} with the samples under
+ * {@code soap/}, with a SOAP fault once {@link #answerWithFault()} is set, or refuses like agate-backend's HTTP security once
+ * {@link #refuseWith(int)} is set. Like agate-backend it refuses a request without a bearer token with 401; any other unexpected
+ * request gets a plain 500, so it fails the test.
  */
 public class SoapStub {
 
@@ -24,6 +25,7 @@ public class SoapStub {
 
   private final HttpServer server;
   private volatile String lastTraceparent;
+  private volatile String lastBody;
   private volatile boolean fault;
   private volatile int refusalStatus;
 
@@ -48,11 +50,12 @@ public class SoapStub {
     return "http://localhost:" + server.getAddress().getPort() + PATH;
   }
 
-  /** Back to answering {@code queryUsers}, with no request seen. */
+  /** Back to answering normally, with no request seen. */
   public void reset() {
     fault = false;
     refusalStatus = 0;
     lastTraceparent = null;
+    lastBody = null;
   }
 
   public void answerWithFault() {
@@ -69,24 +72,35 @@ public class SoapStub {
     return lastTraceparent;
   }
 
+  /** The SOAP envelope of the last request, or {@code null}. */
+  public String lastBody() {
+    return lastBody;
+  }
+
   private void handle(HttpExchange exchange) throws IOException {
     String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
     lastTraceparent = exchange.getRequestHeaders().getFirst("traceparent");
+    lastBody = body;
+    String authorization = exchange.getRequestHeaders().getFirst("Authorization");
     if (!"POST".equals(exchange.getRequestMethod())) {
-      respond(exchange, 405, "text/plain", "unexpected method");
+      respond(exchange, 500, "text/plain", "unexpected request");
+    } else if (authorization == null || !authorization.startsWith("Bearer ")) {
+      respond(exchange, 401, "text/plain", "");
     } else if (refusalStatus != 0) {
       respond(exchange, refusalStatus, "text/plain", "");
     } else if (fault) {
       respond(exchange, 500, "text/xml", ENVELOPE.formatted(FAULT));
     } else if (body.contains("queryUsers>")) {
-      respond(exchange, 200, "text/xml", ENVELOPE.formatted(sampleResponse()));
+      respond(exchange, 200, "text/xml", ENVELOPE.formatted(sample("queryUsersResponse")));
+    } else if (body.contains("getUsersByLoginId>")) {
+      respond(exchange, 200, "text/xml", ENVELOPE.formatted(sample("getUsersByLoginIdResponse")));
     } else {
       respond(exchange, 500, "text/plain", "unexpected request");
     }
   }
 
-  private static String sampleResponse() throws IOException {
-    try (InputStream sample = SoapStub.class.getResourceAsStream("/soap/queryUsersResponse-sample.xml")) {
+  private static String sample(String response) throws IOException {
+    try (InputStream sample = SoapStub.class.getResourceAsStream("/soap/" + response + "-sample.xml")) {
       return new String(sample.readAllBytes(), StandardCharsets.UTF_8);
     }
   }

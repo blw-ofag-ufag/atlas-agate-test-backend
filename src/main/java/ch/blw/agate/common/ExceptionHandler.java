@@ -23,8 +23,6 @@ import org.jboss.resteasy.reactive.server.ServerExceptionMapper;
 
 /**
  * Handles exceptions throughout the application and returns appropriate HTTP responses with detailed messages.
- *
- * @CommentLastReviewed 2025-08-25
  */
 
 @ApplicationScoped
