@@ -1,9 +1,8 @@
 atlas:
   exception-handling:
     return-debug: false
-  # Target of the Agate SOAP client and its token server, read by the CXF and OIDC client keys below. Quarkus treats
-  # those as optional; as mapping properties without default (SoapClientConfig) they are required, so a stage without
-  # SOAP_ENDPOINT_URL or OIDC_CLIENT_AUTH_SERVER_URL does not start.
+  # Target of the Agate SOAP client and its token server, read by the CXF and OIDC client keys below; required through
+  # SoapClientConfig (see there why).
   soap-client:
     endpoint-url: ${SOAP_ENDPOINT_URL}
     token-server-url: ${OIDC_CLIENT_AUTH_SERVER_URL}

@@ -11,7 +11,8 @@ changed by a variable; they are set in `application.yml` (e.g. `quarkus.swagger-
 
 ## Set by hand: required
 
-Without any of them the application does not start; the error names the variable or the property it maps to.
+Without any of the first five the application does not start; the error names the variable or the property it maps to.
+Without the keystore itself, the start fails on the missing file at the keystore path.
 
 | Variable | Purpose | Mandatory | Secret |
 |---|---|---|---|

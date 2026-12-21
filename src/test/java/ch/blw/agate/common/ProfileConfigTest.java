@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ch.blw.agate.user.config.SoapClientConfig;
-import io.smallrye.config.SmallRyeConfig;
 import io.smallrye.config.SmallRyeConfigBuilder;
 import io.smallrye.config.source.yaml.YamlConfigSource;
 import io.smallrye.config.source.yaml.YamlConfigSourceLoader;
@@ -39,16 +38,20 @@ class ProfileConfigTest {
         .hasMessageNotContaining(set);
   }
 
-  /** Dev mode and tests reach the SOAP client's targets locally and fetch its token without mTLS. */
+  /** Dev mode reaches agate-backend and the Keycloak Dev Service of the developer's machine. */
+  @Test
+  void devMode_targetsTheLocalBackendAndKeycloak() {
+    SoapClientConfig soapClient = builder("dev").build().getConfigMapping(SoapClientConfig.class);
+
+    assertThat(soapClient.endpointUrl()).startsWith("http://localhost:8901/");
+    assertThat(soapClient.tokenServerUrl()).startsWith("http://localhost:9999/");
+  }
+
+  /** mTLS exists only on the stages; dev mode and tests fetch the SOAP token with a secret. */
   @ParameterizedTest
   @ValueSource(strings = {"dev", "test"})
-  void devAndTest_resolveLocalTargetsWithoutMtls(String profile) {
-    SmallRyeConfig config = builder(profile).build();
-    SoapClientConfig soapClient = config.getConfigMapping(SoapClientConfig.class);
-
-    assertThat(soapClient.endpointUrl()).startsWith("http://localhost:");
-    assertThat(soapClient.tokenServerUrl()).startsWith("http://localhost:");
-    assertThat(config.getConfigValue(TLS_CONFIGURATION_NAME_KEY).getRawValue()).isEmpty();
+  void devAndTest_fetchTheSoapTokenWithoutMtls(String profile) {
+    assertThat(builder(profile).build().getConfigValue(TLS_CONFIGURATION_NAME_KEY).getRawValue()).isEmpty();
   }
 
   // The YAML files of the profile on top of application.yml, mapped like at startup.

@@ -92,7 +92,7 @@ CI pulls through its own pull role (`agate-ecr-pull-role`).
 [atlas-agate-keycloak-config](https://github.com/blw-ofag-ufag/atlas-agate-keycloak-config) release (the realm of its
 `examples/local`), copied byte-identical into both backends. No hand edits: roles, clients and test users are added
 in that module and arrive with its next release. The versioned realm artifact will replace the copy (A1A-602). Bump
-the image pin (both profile files) together with the export.
+the image pin together with the export.
 
 ## SOAP client
 

@@ -7,7 +7,7 @@ Agate OIDC integration. Through `/api/tvd/users` it calls the SOAP API of `atlas
 
 ## 🚀 Getting Started
 
-You need Java 25, Docker and AWS SSO access to the Agate dev account, whose ECR holds the Keycloak image
+You need the JDK pinned in `pom.xml` (`maven.compiler.release`), Docker and AWS SSO access to the Agate dev account, whose ECR holds the Keycloak image
 ([registry access](docs/local-development.md#registry-access)).
 
 ```shell
