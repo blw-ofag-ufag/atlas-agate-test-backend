@@ -29,6 +29,7 @@
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
         <quarkus-loggingjson.version>3.5.1</quarkus-loggingjson.version>
+        <archunit-junit5.version>1.5.1</archunit-junit5.version>
 
         <sonar.exclusions>**/generated/**</sonar.exclusions>
         <sonar.coverage.exclusions>**/generated/**</sonar.coverage.exclusions>
@@ -187,6 +188,13 @@
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-test-keycloak-server</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Enforces the module + layered architecture (see ch.blw.agate.archunit.ModuleArchitectureTest). -->
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit-junit5</artifactId>
+            <version>${archunit-junit5.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>

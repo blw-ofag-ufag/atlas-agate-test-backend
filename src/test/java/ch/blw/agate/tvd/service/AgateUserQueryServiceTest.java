@@ -1,4 +1,4 @@
-package ch.blw.agate.user.soap;
+package ch.blw.agate.tvd.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -8,11 +8,11 @@ import static org.mockito.Mockito.when;
 
 import ch.blw.agate.common.exceptions.ExternalServiceUnavailableException;
 import ch.blw.agate.common.exceptions.ExternalWebServiceException;
-import ch.blw.agate.user.dto.TvdUserDto;
-import ch.blw.agate.user.soap.generated.AdminService;
-import ch.blw.agate.user.soap.generated.BusinessException;
-import ch.blw.agate.user.soap.generated.QueryUsersResponse;
-import ch.blw.agate.user.soap.generated.User;
+import ch.blw.agate.tvd.dto.TvdUserDto;
+import ch.blw.agate.tvd.generated.AdminService;
+import ch.blw.agate.tvd.generated.BusinessException;
+import ch.blw.agate.tvd.generated.QueryUsersResponse;
+import ch.blw.agate.tvd.generated.User;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBElement;
 import jakarta.xml.bind.Unmarshaller;

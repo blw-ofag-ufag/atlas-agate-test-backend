@@ -1,6 +1,6 @@
 package integration.user;
 
-import static ch.blw.agate.common.services.AuthenticationService.AGATE_AGRIDATA_PRODUCER_ROLE;
+import static ch.blw.agate.common.security.AuthenticationService.AGATE_AGRIDATA_PRODUCER_ROLE;
 import static integration.testutils.TestUserEnum.EINWILLIGER_ERIKA;
 import static org.assertj.core.api.Assertions.assertThat;
 

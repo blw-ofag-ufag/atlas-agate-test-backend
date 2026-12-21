@@ -1,4 +1,4 @@
-package ch.blw.agate.user.dto;
+package ch.blw.agate.tvd.dto;
 
 import lombok.Builder;
 

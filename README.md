@@ -39,7 +39,12 @@ files under `http/` (JetBrains HTTP Client, environment `local`) are ready reque
 ## 🧪 Tests
 
 `./mvnw verify` runs the tests against the Keycloak Dev Service (random port, ECR access required), Checkstyle and the
-build. No test calls agate-backend: the SOAP service is mocked.
+build. No test calls agate-backend: the SOAP client runs against a local stub (`SoapStub`).
+
+- `OfferedContractTest` compares the OpenAPI spec this backend offers with `src/test/resources/contract/`. After an
+  intended change of the API, rewrite it with `./mvnw test -Dtest=OfferedContractTest -Dcontract.update=true` and
+  review its diff in the PR.
+- `ModuleArchitectureTest` enforces the module and layer rules (ArchUnit).
 
 ## 🔎 Tracing
 

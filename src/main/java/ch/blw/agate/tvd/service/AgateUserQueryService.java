@@ -1,14 +1,14 @@
-package ch.blw.agate.user.soap;
+package ch.blw.agate.tvd.service;
 
 import ch.blw.agate.common.exceptions.ExternalServiceUnavailableException;
 import ch.blw.agate.common.exceptions.ExternalWebServiceException;
-import ch.blw.agate.user.dto.TvdUserDto;
-import ch.blw.agate.user.soap.generated.AdminService;
-import ch.blw.agate.user.soap.generated.BusinessException;
-import ch.blw.agate.user.soap.generated.TechnicalException;
-import ch.blw.agate.user.soap.generated.User;
-import ch.blw.agate.user.soap.generated.UserGetByLoginId;
-import ch.blw.agate.user.soap.generated.UserQuery;
+import ch.blw.agate.tvd.dto.TvdUserDto;
+import ch.blw.agate.tvd.generated.AdminService;
+import ch.blw.agate.tvd.generated.BusinessException;
+import ch.blw.agate.tvd.generated.TechnicalException;
+import ch.blw.agate.tvd.generated.User;
+import ch.blw.agate.tvd.generated.UserGetByLoginId;
+import ch.blw.agate.tvd.generated.UserQuery;
 import io.quarkiverse.cxf.annotation.CXFClient;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;

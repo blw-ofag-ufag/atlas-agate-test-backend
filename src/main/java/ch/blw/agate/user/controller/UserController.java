@@ -1,8 +1,8 @@
 package ch.blw.agate.user.controller;
 
-import static ch.blw.agate.common.services.AuthenticationService.AGATE_AGRIDATA_PRODUCER_ROLE;
+import static ch.blw.agate.common.security.AuthenticationService.AGATE_AGRIDATA_PRODUCER_ROLE;
 
-import ch.blw.agate.common.services.AuthenticationService;
+import ch.blw.agate.common.security.AuthenticationService;
 import ch.blw.agate.user.dto.DummyData;
 import io.quarkus.security.Authenticated;
 import io.smallrye.common.annotation.RunOnVirtualThread;
