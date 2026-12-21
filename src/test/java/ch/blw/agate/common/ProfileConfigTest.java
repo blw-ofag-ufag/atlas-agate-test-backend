@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 class ProfileConfigTest {
 
   private static final String TLS_CONFIGURATION_NAME_KEY = "quarkus.oidc-client.tls.tls-configuration-name";
+  private static final String SWAGGER_UI_ENABLED_KEY = "quarkus.swagger-ui.enabled";
 
   @Test
   void applicationYml_hasNoProfileBlockAndNoAddress() throws IOException {
@@ -54,14 +55,24 @@ class ProfileConfigTest {
     assertThat(builder(profile).build().getConfigValue(TLS_CONFIGURATION_NAME_KEY).getRawValue()).isEmpty();
   }
 
+  /** Off on a stage unless it switches it on; on in dev mode. */
+  @ParameterizedTest
+  @CsvSource({"prod, false", "dev, true"})
+  void swaggerUi_isOnInDevModeOnly(String profile, boolean enabled) {
+    assertThat(profileFiles(profile).build().getValue(SWAGGER_UI_ENABLED_KEY, Boolean.class)).isEqualTo(enabled);
+  }
+
   // The YAML files of the profile on top of application.yml, mapped like at startup.
   private static SmallRyeConfigBuilder builder(String profile) {
+    return profileFiles(profile).withMapping(SoapClientConfig.class);
+  }
+
+  private static SmallRyeConfigBuilder profileFiles(String profile) {
     return new SmallRyeConfigBuilder()
         .withProfile(profile)
         .addDefaultInterceptors()
         .withSources(new YamlConfigSourceLoader.InClassPath())
         // Published by the Keycloak Dev Service, which application-test.yml refers to; Quarkus itself is not booted here.
-        .withDefaultValue("quarkus.oidc.auth-server-url", "http://localhost:8180/realms/agate")
-        .withMapping(SoapClientConfig.class);
+        .withDefaultValue("quarkus.oidc.auth-server-url", "http://localhost:8180/realms/agate");
   }
 }
