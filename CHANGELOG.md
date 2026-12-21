@@ -1,3 +1,14 @@
+## [1.1.0-rc.2](https://github.com/blw-ofag-ufag/atlas-agate-test-backend/compare/v1.1.0-rc.1...v1.1.0-rc.2) (2026-12-21)
+
+### Features
+
+* **config:** dev profile, required SOAP settings, mTLS by name (A1A-601) (#43) ([1a55a9b](https://github.com/blw-ofag-ufag/atlas-agate-test-backend/commit/1a55a9bf01c16cc302efca0a01f3473d47f97eab)), closes [A1A-601](https://blw-ofag-ufag.atlassian.net/browse/A1A-601) [A1A-601](https://blw-ofag-ufag.atlassian.net/browse/A1A-601) [A1A-601](https://blw-ofag-ufag.atlassian.net/browse/A1A-601) [A1A-601](https://blw-ofag-ufag.atlassian.net/browse/A1A-601) [A1A-601](https://blw-ofag-ufag.atlassian.net/browse/A1A-601) [A1A-601](https://blw-ofag-ufag.atlassian.net/browse/A1A-601) [A1A-601](https://blw-ofag-ufag.atlassian.net/browse/A1A-601) [A1A-601](https://blw-ofag-ufag.atlassian.net/browse/A1A-601) [A1A-601](https://blw-ofag-ufag.atlassian.net/browse/A1A-601)
+
+### Bug Fixes
+
+* **errors:** right log levels, SOAP failures as 502 and 504, token masked (A1A-601) (#44) ([ad1f07a](https://github.com/blw-ofag-ufag/atlas-agate-test-backend/commit/ad1f07a3fae0a8302329f239ee6ca83452448773)), closes [A1A-601](https://blw-ofag-ufag.atlassian.net/browse/A1A-601) [A1A-601](https://blw-ofag-ufag.atlassian.net/browse/A1A-601) [A1A-601](https://blw-ofag-ufag.atlassian.net/browse/A1A-601) [A1A-601](https://blw-ofag-ufag.atlassian.net/browse/A1A-601) [A1A-601](https://blw-ofag-ufag.atlassian.net/browse/A1A-601) [A1A-601](https://blw-ofag-ufag.atlassian.net/browse/A1A-601)
+* **security:** malformed token answers 401, public info endpoint, complete OpenAPI (A1A-601) (#45) ([4cb20f1](https://github.com/blw-ofag-ufag/atlas-agate-test-backend/commit/4cb20f119c95bcb2ebe1b32fc20ea4ab47328840)), closes [A1A-601](https://blw-ofag-ufag.atlassian.net/browse/A1A-601) [A1A-601](https://blw-ofag-ufag.atlassian.net/browse/A1A-601) [A1A-601](https://blw-ofag-ufag.atlassian.net/browse/A1A-601) [A1A-601](https://blw-ofag-ufag.atlassian.net/browse/A1A-601) [A1A-601](https://blw-ofag-ufag.atlassian.net/browse/A1A-601)
+
 ## [1.1.0-rc.1](https://github.com/blw-ofag-ufag/atlas-agate-test-backend/compare/v1.0.0...v1.1.0-rc.1) (2026-12-10)
 
 ### Features
