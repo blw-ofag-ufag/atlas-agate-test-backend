@@ -7,6 +7,7 @@ import static org.mockito.Mockito.when;
 import ch.blw.agate.common.dto.ExceptionDto;
 import ch.blw.agate.common.dto.ExceptionEnum;
 import ch.blw.agate.common.dto.ExternalServiceExceptionDto;
+import ch.blw.agate.common.exceptions.ExternalServiceUnavailableException;
 import ch.blw.agate.common.exceptions.ExternalWebServiceException;
 import ch.blw.agate.common.utils.RecordingLogHandler;
 import com.fasterxml.jackson.databind.exc.MismatchedInputException;
@@ -23,14 +24,9 @@ import jakarta.validation.ValidationException;
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
-import jakarta.xml.soap.SOAPException;
-import jakarta.xml.soap.SOAPFactory;
-import jakarta.xml.ws.WebServiceException;
-import jakarta.xml.ws.soap.SOAPFaultException;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Stream;
-import javax.xml.namespace.QName;
 import org.jboss.logmanager.Level;
 import org.jboss.logmanager.Logger;
 import org.junit.jupiter.api.AfterEach;
@@ -214,45 +210,31 @@ class ExceptionHandlerTest {
     exceptionHandler.returnDebug = debug;
 
     Response response = exceptionHandler.handleExternalWebServiceException(
-        new ExternalWebServiceException("soap call failed"));
-    ExternalServiceExceptionDto dto = (ExternalServiceExceptionDto) response.getEntity();
+        new ExternalWebServiceException("soap call refused", 401, null));
 
-    assertThat(response.getStatus()).isEqualTo(Response.Status.BAD_GATEWAY.getStatusCode());
-    assertThat(dto.message()).isEqualTo("External service failed");
-    assertThat(dto.type()).isEqualTo(ExceptionEnum.EXTERNAL_SERVICE_ERROR);
-    assertThat(dto.traceId()).isEqualTo(TEST_TRACE_ID);
-    assertThat(dto.debugMessage()).isEqualTo(debug ? "soap call failed" : null);
+    assertExternalServiceError(response, Response.Status.BAD_GATEWAY, "External service failed", 401,
+        debug ? "soap call refused" : null);
   }
 
-  @ParameterizedTest(name = "handleSoapFault, debug={0}")
+  @ParameterizedTest(name = "handleExternalServiceUnavailable, debug={0}")
   @ValueSource(booleans = {false, true})
-  void handleSoapFault(boolean debug) throws SOAPException {
-    exceptionHandler.returnDebug = debug;
-    SOAPFaultException fault = new SOAPFaultException(
-        SOAPFactory.newInstance().createFault("user store unavailable", new QName("Server")));
-
-    Response response = exceptionHandler.handleSoapFault(fault);
-
-    assertExternalServiceError(response, Response.Status.BAD_GATEWAY, "External service failed",
-        debug ? "user store unavailable" : null);
-  }
-
-  @ParameterizedTest(name = "handleWebServiceException, debug={0}")
-  @ValueSource(booleans = {false, true})
-  void handleWebServiceException(boolean debug) {
+  void handleExternalServiceUnavailable(boolean debug) {
     exceptionHandler.returnDebug = debug;
 
-    Response response = exceptionHandler.handleWebServiceException(new WebServiceException("Could not send Message."));
+    Response response = exceptionHandler.handleExternalServiceUnavailable(
+        new ExternalServiceUnavailableException("soap call got no answer", null));
 
-    assertExternalServiceError(response, Response.Status.GATEWAY_TIMEOUT, "External service unavailable",
-        debug ? "Could not send Message." : null);
+    assertExternalServiceError(response, Response.Status.GATEWAY_TIMEOUT, "External service unavailable", 0,
+        debug ? "soap call got no answer" : null);
   }
 
-  private void assertExternalServiceError(Response response, Response.Status status, String message, String debugMessage) {
+  private void assertExternalServiceError(Response response, Response.Status status, String message, int upstreamStatus,
+      String debugMessage) {
     ExternalServiceExceptionDto dto = (ExternalServiceExceptionDto) response.getEntity();
 
     assertThat(response.getStatus()).isEqualTo(status.getStatusCode());
     assertThat(dto.message()).isEqualTo(message);
+    assertThat(dto.status()).isEqualTo(upstreamStatus);
     assertThat(dto.type()).isEqualTo(ExceptionEnum.EXTERNAL_SERVICE_ERROR);
     assertThat(dto.traceId()).isEqualTo(TEST_TRACE_ID);
     assertThat(dto.debugMessage()).isEqualTo(debugMessage);

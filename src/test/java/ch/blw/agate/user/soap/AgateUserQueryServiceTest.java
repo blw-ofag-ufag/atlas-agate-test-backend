@@ -6,6 +6,7 @@ import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import ch.blw.agate.common.exceptions.ExternalServiceUnavailableException;
 import ch.blw.agate.common.exceptions.ExternalWebServiceException;
 import ch.blw.agate.user.dto.TvdUserDto;
 import ch.blw.agate.user.soap.generated.AdminService;
@@ -15,10 +16,21 @@ import ch.blw.agate.user.soap.generated.User;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBElement;
 import jakarta.xml.bind.Unmarshaller;
+import jakarta.xml.soap.SOAPFactory;
+import jakarta.xml.ws.WebServiceException;
+import jakarta.xml.ws.soap.SOAPFaultException;
 import java.io.InputStream;
+import java.net.ConnectException;
+import java.net.URI;
 import java.util.List;
+import java.util.stream.Stream;
+import javax.xml.namespace.QName;
 import javax.xml.transform.stream.StreamSource;
+import org.apache.cxf.transport.http.HTTPException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class AgateUserQueryServiceTest {
 
@@ -56,6 +68,33 @@ class AgateUserQueryServiceTest {
     AgateUserQueryService service = new AgateUserQueryService(client);
 
     assertThatThrownBy(service::queryUsers).isInstanceOf(ExternalWebServiceException.class);
+  }
+
+  /** Whatever fails in the SOAP call, it leaves the client as one of the two exceptions the central handler maps. */
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("failures")
+  void queryUsers_translatesFailures(String name, RuntimeException thrown, Class<?> expected, int upstreamStatus) throws Exception {
+    AdminService client = mock(AdminService.class);
+    when(client.queryUsers(any())).thenThrow(thrown);
+    AgateUserQueryService service = new AgateUserQueryService(client);
+
+    assertThatThrownBy(service::queryUsers)
+        .isInstanceOf(expected)
+        .satisfies(e -> {
+          if (e instanceof ExternalWebServiceException refused) {
+            assertThat(refused.getUpstreamStatus()).isEqualTo(upstreamStatus);
+          }
+        });
+  }
+
+  static Stream<Arguments> failures() throws Exception {
+    return Stream.of(
+        Arguments.of("undeclared fault", new SOAPFaultException(
+            SOAPFactory.newInstance().createFault("user store unavailable", new QName("Server"))), ExternalWebServiceException.class, 0),
+        Arguments.of("refused with 401", new WebServiceException("Could not send Message.",
+            new HTTPException(401, "Unauthorized", URI.create("http://localhost/soap").toURL())), ExternalWebServiceException.class, 401),
+        Arguments.of("no answer", new WebServiceException("Could not send Message.", new ConnectException("Connection refused")),
+            ExternalServiceUnavailableException.class, 0));
   }
 
   @Test

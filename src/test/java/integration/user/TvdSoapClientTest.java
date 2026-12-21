@@ -50,4 +50,15 @@ class TvdSoapClientTest {
         .body("type", is(ExceptionEnum.EXTERNAL_SERVICE_ERROR.name()))
         .body("debugMessage", nullValue());
   }
+
+  @Test
+  void givenRefusalByAgateBackend_whenQueryUsers_thenBadGatewayWithItsStatus() {
+    soapStub.refuseWith(401);
+
+    AuthTestUtils.requestAsPlaywrightClient()
+        .when().get(TvdUserController.PATH + "/users")
+        .then().statusCode(502)
+        .body("status", is(401))
+        .body("debugMessage", nullValue());
+  }
 }

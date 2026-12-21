@@ -4,6 +4,7 @@ package ch.blw.agate.common;
 import ch.blw.agate.common.dto.ExceptionDto;
 import ch.blw.agate.common.dto.ExceptionEnum;
 import ch.blw.agate.common.dto.ExternalServiceExceptionDto;
+import ch.blw.agate.common.exceptions.ExternalServiceUnavailableException;
 import ch.blw.agate.common.exceptions.ExternalWebServiceException;
 import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import io.opentelemetry.api.trace.Span;
@@ -15,8 +16,6 @@ import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
-import jakarta.xml.ws.WebServiceException;
-import jakarta.xml.ws.soap.SOAPFaultException;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -120,23 +119,13 @@ public class ExceptionHandler {
   public Response handleExternalWebServiceException(ExternalWebServiceException ex) {
     log.error("ExternalWebServiceException: {}", ex.getMessage(), ex);
     return Response.status(Status.BAD_GATEWAY)
-        .entity(createExternalServiceFailedResponse("External service failed", 0, ex.getMessage()))
+        .entity(createExternalServiceFailedResponse("External service failed", ex.getUpstreamStatus(), ex.getMessage()))
         .build();
   }
 
-  /** The SOAP call got an answer, but a fault: from agate-backend, or the token server refused the client's token request. */
-  @ServerExceptionMapper(SOAPFaultException.class)
-  public Response handleSoapFault(SOAPFaultException ex) {
-    log.error("SOAPFaultException: {}", ex.getMessage(), ex);
-    return Response.status(Status.BAD_GATEWAY)
-        .entity(createExternalServiceFailedResponse("External service failed", 0, ex.getMessage()))
-        .build();
-  }
-
-  /** The SOAP call got no answer at all: connection refused, timeout, unknown host. */
-  @ServerExceptionMapper(WebServiceException.class)
-  public Response handleWebServiceException(WebServiceException ex) {
-    log.error("WebServiceException: {}", ex.getMessage(), ex);
+  @ServerExceptionMapper(ExternalServiceUnavailableException.class)
+  public Response handleExternalServiceUnavailable(ExternalServiceUnavailableException ex) {
+    log.error("ExternalServiceUnavailableException: {}", ex.getMessage(), ex);
     return Response.status(Status.GATEWAY_TIMEOUT)
         .entity(createExternalServiceFailedResponse("External service unavailable", 0, ex.getMessage()))
         .build();

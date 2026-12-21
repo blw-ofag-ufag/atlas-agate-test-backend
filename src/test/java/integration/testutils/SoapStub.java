@@ -10,8 +10,9 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Stands in for the SOAP API of agate-backend: answers {@code queryUsers} with {@code soap/queryUsersResponse-sample.xml}, or with a
- * SOAP fault once {@link #answerWithFault()} is set. Any other request gets a plain 500, so an unexpected call fails the test.
+ * Stands in for the SOAP API of agate-backend: answers {@code queryUsers} with {@code soap/queryUsersResponse-sample.xml}, with a
+ * SOAP fault once {@link #answerWithFault()} is set, or refuses like agate-backend's HTTP security once {@link #refuseWith(int)} is
+ * set. Any other request gets a plain 500, so an unexpected call fails the test.
  */
 public class SoapStub {
 
@@ -24,6 +25,7 @@ public class SoapStub {
   private final HttpServer server;
   private volatile String lastTraceparent;
   private volatile boolean fault;
+  private volatile int refusalStatus;
 
   public SoapStub() {
     try {
@@ -49,11 +51,17 @@ public class SoapStub {
   /** Back to answering {@code queryUsers}, with no request seen. */
   public void reset() {
     fault = false;
+    refusalStatus = 0;
     lastTraceparent = null;
   }
 
   public void answerWithFault() {
     fault = true;
+  }
+
+  /** Answers every request with this HTTP status and no body, as agate-backend does for a token it rejects (401) or a missing role. */
+  public void refuseWith(int status) {
+    refusalStatus = status;
   }
 
   /** The {@code traceparent} header of the last request, or {@code null}. */
@@ -66,6 +74,8 @@ public class SoapStub {
     lastTraceparent = exchange.getRequestHeaders().getFirst("traceparent");
     if (!"POST".equals(exchange.getRequestMethod())) {
       respond(exchange, 405, "text/plain", "unexpected method");
+    } else if (refusalStatus != 0) {
+      respond(exchange, refusalStatus, "text/plain", "");
     } else if (fault) {
       respond(exchange, 500, "text/xml", ENVELOPE.formatted(FAULT));
     } else if (body.contains("queryUsers>")) {
