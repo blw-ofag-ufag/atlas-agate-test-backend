@@ -118,6 +118,8 @@ quarkus:
     token-path: /protocol/openid-connect/token
     grant:
       type: client
+    # Refreshes the token one minute before it expires, so no call goes out with a token about to expire.
+    refresh-token-time-skew: 1M
     tls:
       # Keystore and its password come from QUARKUS_TLS_MTLS_KEY_STORE_P12_PATH and _PASSWORD; without them a stage
       # does not start. Dev mode and tests switch mTLS off.
